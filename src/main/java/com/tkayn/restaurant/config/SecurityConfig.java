@@ -47,6 +47,7 @@ public class SecurityConfig {
                 .requestMatchers("/reservations/**").authenticated()
                 .requestMatchers("/preorders/**").authenticated()
                 .requestMatchers("/reviews/**").authenticated()
+                .requestMatchers("/payments/**").authenticated()
                 // Any other request
                 .anyRequest().authenticated()
             );

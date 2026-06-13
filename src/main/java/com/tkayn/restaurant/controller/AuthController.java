@@ -37,14 +37,7 @@ public class AuthController {
 
         User user = userRepository.findByUsername(request.getUsername()).orElseThrow();
 
-        AuthResponse response = new AuthResponse(
-                jwt,
-                user.getId(),
-                user.getUsername(),
-                user.getFullName(),
-                user.getEmail(),
-                user.getRole()
-        );
+        AuthResponse response = new AuthResponse(jwt, user.getId(), user.getRole());
 
         return ResponseEntity.ok(ApiResponse.success("Đăng nhập thành công", response));
     }

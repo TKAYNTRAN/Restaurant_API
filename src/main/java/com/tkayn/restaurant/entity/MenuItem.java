@@ -30,6 +30,12 @@ public class MenuItem {
     @Column(length = 500)
     private String description;
 
+    @Column(length = 1000)
+    private String ingredients;
+
+    @Column(length = 200)
+    private String origin;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal basePrice;
 

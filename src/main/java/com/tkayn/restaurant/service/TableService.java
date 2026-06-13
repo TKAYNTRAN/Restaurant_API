@@ -58,6 +58,7 @@ public class TableService {
         response.setCapacity(table.getCapacity());
         response.setAreaId(table.getArea().getId());
         response.setAreaName(table.getArea().getName());
+        response.setPrice(table.getPrice());
         response.setStatus(table.getStatus());
         response.setActive(table.getActive());
         return response;

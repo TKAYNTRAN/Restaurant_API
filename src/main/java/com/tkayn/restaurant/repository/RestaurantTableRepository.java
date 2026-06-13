@@ -28,11 +28,22 @@ public interface RestaurantTableRepository extends JpaRepository<RestaurantTable
                                                @Param("endTime") LocalDateTime endTime);
 
     @Query("SELECT COUNT(r) FROM Reservation r WHERE r.table.id = :tableId " +
-           "AND r.status NOT IN ('CANCELLED', 'NO_SHOW') " +
-           "AND ((r.reservationTime <= :startTime AND r.endTime > :startTime) " +
-           "OR (r.reservationTime < :endTime AND r.endTime >= :endTime) " +
-           "OR (r.reservationTime >= :startTime AND r.endTime <= :endTime))")
+            "AND r.status NOT IN ('CANCELLED', 'NO_SHOW') " +
+            "AND ((r.reservationTime <= :startTime AND r.endTime > :startTime) " +
+            "OR (r.reservationTime < :endTime AND r.endTime >= :endTime) " +
+            "OR (r.reservationTime >= :startTime AND r.endTime <= :endTime))")
     Long countConflictingReservations(@Param("tableId") Long tableId,
-                                        @Param("startTime") LocalDateTime startTime,
-                                        @Param("endTime") LocalDateTime endTime);
+                                         @Param("startTime") LocalDateTime startTime,
+                                         @Param("endTime") LocalDateTime endTime);
+
+    @Query("SELECT COUNT(r) FROM Reservation r WHERE r.table.id = :tableId " +
+            "AND r.id <> :excludeId " +
+            "AND r.status NOT IN ('CANCELLED', 'NO_SHOW') " +
+            "AND ((r.reservationTime <= :startTime AND r.endTime > :startTime) " +
+            "OR (r.reservationTime < :endTime AND r.endTime >= :endTime) " +
+            "OR (r.reservationTime >= :startTime AND r.endTime <= :endTime))")
+    Long countConflictingReservationsExcludingId(@Param("tableId") Long tableId,
+                                                 @Param("excludeId") Long excludeId,
+                                                 @Param("startTime") LocalDateTime startTime,
+                                                 @Param("endTime") LocalDateTime endTime);
 }

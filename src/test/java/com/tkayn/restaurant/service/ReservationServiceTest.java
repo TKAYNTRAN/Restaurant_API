@@ -10,6 +10,7 @@ import com.tkayn.restaurant.exception.BusinessException;
 import com.tkayn.restaurant.exception.ResourceNotFoundException;
 import com.tkayn.restaurant.repository.ReservationRepository;
 import com.tkayn.restaurant.repository.RestaurantTableRepository;
+import com.tkayn.restaurant.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,6 +34,9 @@ class ReservationServiceTest {
     @Mock
     private RestaurantTableRepository tableRepository;
 
+    @Mock
+    private UserRepository userRepository;
+
     @InjectMocks
     private ReservationService reservationService;
 
@@ -51,6 +55,7 @@ class ReservationServiceTest {
         customer = User.builder()
                 .id(1L)
                 .username("customer1")
+                .fullName("Test Customer")
                 .build();
 
         request = new ReservationRequest();
@@ -63,6 +68,7 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_Success() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(customer));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(tableRepository.countConflictingReservations(any(), any(), any())).thenReturn(0L);
         when(reservationRepository.save(any())).thenAnswer(inv -> {
@@ -78,6 +84,7 @@ class ReservationServiceTest {
         assertEquals(2, response.getNumberOfGuests());
         assertEquals(ReservationStatus.PENDING, response.getStatus());
         assertNotNull(response.getConfirmationCode());
+        assertEquals("Test Customer", response.getCustomerName());
     }
 
     @Test
@@ -90,6 +97,7 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_CapacityExceeded() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(customer));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         request.setNumberOfGuests(6); // Table capacity is 4
 
@@ -101,6 +109,7 @@ class ReservationServiceTest {
 
     @Test
     void createReservation_TimeConflict() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(customer));
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(tableRepository.countConflictingReservations(any(), any(), any())).thenReturn(1L);
 

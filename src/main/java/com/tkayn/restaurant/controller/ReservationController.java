@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.tkayn.restaurant.security.CustomUserDetails;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,7 +45,9 @@ public class ReservationController {
             @PathVariable Long id,
             @AuthenticationPrincipal UserDetails userDetails) {
         Long customerId = extractUserId(userDetails);
-        return ResponseEntity.ok(ApiResponse.success(reservationService.getReservationById(id, customerId)));
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        return ResponseEntity.ok(ApiResponse.success(reservationService.getReservationById(id, customerId, isAdmin)));
     }
 
     @PutMapping("/{id}/cancel")
@@ -54,6 +57,25 @@ public class ReservationController {
         Long customerId = extractUserId(userDetails);
         reservationService.cancelReservation(id, customerId);
         return ResponseEntity.ok(ApiResponse.success("Hủy đặt bàn thành công", null));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<ReservationResponse>> updateReservation(
+            @PathVariable Long id,
+            @Valid @RequestBody ReservationRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        Long customerId = extractUserId(userDetails);
+        return ResponseEntity.ok(ApiResponse.success("Cập nhật đặt bàn thành công",
+                reservationService.updateReservation(id, request, customerId)));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<String>> deleteReservation(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        Long customerId = extractUserId(userDetails);
+        reservationService.deleteReservation(id, customerId);
+        return ResponseEntity.ok(ApiResponse.success("Xóa đặt bàn thành công", null));
     }
 
     // Admin endpoints
@@ -77,7 +99,6 @@ public class ReservationController {
     }
 
     private Long extractUserId(UserDetails userDetails) {
-        // Implementation depends on how user ID is stored in UserDetails
-        return Long.valueOf(userDetails.getUsername());
+        return ((CustomUserDetails) userDetails).getId();
     }
 }

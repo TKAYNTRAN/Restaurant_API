@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.tkayn.restaurant.security.CustomUserDetails;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
@@ -60,6 +61,6 @@ public class PreorderController {
     }
 
     private Long extractUserId(UserDetails userDetails) {
-        return Long.valueOf(userDetails.getUsername());
+        return ((CustomUserDetails) userDetails).getId();
     }
 }

@@ -1,6 +1,6 @@
 -- Insert admin user (password: admin123)
 INSERT INTO users (username, password, full_name, email, role, active)
-VALUES ('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EO', 'Administrator', 'admin@restaurant.com', 'ADMIN', true);
+VALUES ('admin', '$2a$10$x4WdFdElUWITwJnsxq1hmOoJs7yALU4X.GT9hK45kjEoATHeW/Udu', 'Administrator', 'admin@restaurant.com', 'ADMIN', true);
 
 -- Insert areas
 INSERT INTO areas (name, description, active) VALUES

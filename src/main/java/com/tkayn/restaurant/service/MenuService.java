@@ -1,8 +1,9 @@
 package com.tkayn.restaurant.service;
 
+import com.tkayn.restaurant.dto.menu.ComboResponse;
+import com.tkayn.restaurant.dto.menu.MenuItemResponse;
 import com.tkayn.restaurant.entity.Combo;
 import com.tkayn.restaurant.entity.MenuCategory;
-import com.tkayn.restaurant.entity.MenuItem;
 import com.tkayn.restaurant.exception.ResourceNotFoundException;
 import com.tkayn.restaurant.repository.ComboRepository;
 import com.tkayn.restaurant.repository.MenuCategoryRepository;
@@ -35,29 +36,37 @@ public class MenuService {
     }
 
     @Transactional(readOnly = true)
-    public List<MenuItem> getAllAvailableItems() {
-        return menuItemRepository.findByActiveTrueAndAvailableTrue();
+    public List<MenuItemResponse> getAllAvailableItems() {
+        return menuItemRepository.findByActiveTrueAndAvailableTrue().stream()
+                .map(MenuItemResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<MenuItem> getItemsByCategory(Long categoryId) {
-        return menuItemRepository.findByCategoryIdAndActiveTrueAndAvailableTrue(categoryId);
+    public List<MenuItemResponse> getItemsByCategory(Long categoryId) {
+        return menuItemRepository.findByCategoryIdAndActiveTrueAndAvailableTrue(categoryId).stream()
+                .map(MenuItemResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
-    public MenuItem getMenuItemById(Long id) {
+    public MenuItemResponse getMenuItemById(Long id) {
         return menuItemRepository.findById(id)
+                .map(MenuItemResponse::from)
                 .orElseThrow(() -> new ResourceNotFoundException("MenuItem", "id", id));
     }
 
     @Transactional(readOnly = true)
-    public List<Combo> getAllAvailableCombos() {
-        return comboRepository.findByActiveTrueAndAvailableTrue();
+    public List<ComboResponse> getAllAvailableCombos() {
+        return comboRepository.findByActiveTrueAndAvailableTrue().stream()
+                .map(ComboResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
-    public Combo getComboById(Long id) {
+    public ComboResponse getComboById(Long id) {
         return comboRepository.findById(id)
+                .map(ComboResponse::from)
                 .orElseThrow(() -> new ResourceNotFoundException("Combo", "id", id));
     }
 }
